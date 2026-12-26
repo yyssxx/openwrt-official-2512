@@ -10,7 +10,7 @@
 # package/compile 深处，只剩 vlmcsd 在 apk 打包步被拒（见 1f 段）。
 # probe5 在 probe3 基础上加 1f 段给 vlmcsd 覆写 apk 版本号，其余不变。
 # probe6（2026-12-26）在 probe5 基础上加 1g 段编入 luci-app-sidestore-
-# loopback v1.0.0-r2，种子另加 WireGuard 全套，其余不变。
+# loopback v1.0.0-r2，种子另加 WireGuard 全套、去掉 iptv/udpxy，其余不变。
 
 # 1) 把 golang + xray-core 换成 coolsnowwolf/packages 的版本。
 #    教训（2026-11-10）：./scripts/feeds install -f -p 在本流程里实测无效——首跑
@@ -30,17 +30,15 @@ ln -sf ../../../feeds/cswpackages/net/xray-core package/feeds/cswpackages/xray-c
 # golang（25.12 是 1.24.13）胜出，xray-core（go.mod 要 go>=1.27）当场编死。
 # 本体在 lang/golang/golang，版本 1.27.3，PKG_NAME=golang，2026-11-15 已验。
 ln -sf ../../../feeds/cswpackages/lang/golang/golang package/feeds/cswpackages/golang
-# 1b) cswpackages 里还有两个包同样进不了 install -a 的账本（run 42780589138 的
-#     buildinfo 里双双缺席），一并手动链接——种子里都选了：
-#     vlmcsd（KMS 本体）、luci-app-iptv（藏在 pon/ 目录下，依赖 luci-base +
-#     firewall4 + kmod-nft-bridge，官方树全有）。
+# 1b) cswpackages 里还有包进不了 install -a 的账本（run 42780589138 的
+#     buildinfo 里缺席），手动链接——种子里选了：vlmcsd（KMS 本体）。
+#     （原同段的 luci-app-iptv 链接 probe6 撤掉：Yu 2026-12-26 定去掉 iptv。）
 ln -sf ../../../feeds/cswpackages/net/vlmcsd package/feeds/cswpackages/vlmcsd
-ln -sf ../../../feeds/cswpackages/pon/luci-app-iptv package/feeds/cswpackages/luci-app-iptv
 
-# 硬校验（probe1 教训新增）：上面四条手工链接任何一条悬空都要当场判死，
+# 硬校验（probe1 教训新增）：上面三条手工链接任何一条悬空都要当场判死，
 # 不许再静默滑过去——diy 脚本没有 set -e，ln -sf 对不存在的目标不报错，
 # 悬空链接会被元数据扫描无声忽略、官方同名包胜出，probe1 就死在这里。
-for p in xray-core golang vlmcsd luci-app-iptv; do
+for p in xray-core golang vlmcsd; do
   test -f "package/feeds/cswpackages/$p/Makefile" || { echo "ERROR: cswpackages/$p 覆盖链接失效（目标 Makefile 不存在）"; exit 1; }
 done
 
