@@ -9,6 +9,8 @@
 # probe4 = probe3 + 种子补传（种子此前漏传，三炉白跑）：构建一路走到
 # package/compile 深处，只剩 vlmcsd 在 apk 打包步被拒（见 1f 段）。
 # probe5 在 probe3 基础上加 1f 段给 vlmcsd 覆写 apk 版本号，其余不变。
+# probe6（2026-12-26）在 probe5 基础上加 1g 段编入 luci-app-sidestore-
+# loopback v1.0.0-r2，种子另加 WireGuard 全套，其余不变。
 
 # 1) 把 golang + xray-core 换成 coolsnowwolf/packages 的版本。
 #    教训（2026-11-10）：./scripts/feeds install -f -p 在本流程里实测无效——首跑
@@ -81,6 +83,19 @@ grep -qF 'VERSION:=1113-r$(PKG_RELEASE)' "$VLMCSD_MK" || { echo "ERROR: vlmcsd �
 git clone --depth 1 https://github.com/chenmozhijin/turboacc.git /tmp/turboacc
 cp -r /tmp/turboacc/luci-app-turboacc package/feeds/cswpackages/luci-app-turboacc
 test -f package/feeds/cswpackages/luci-app-turboacc/Makefile || { echo "ERROR: luci-app-turboacc 拷贝失败"; exit 1; }
+
+# 1g) luci-app-sidestore-loopback（probe6 编入）：taney 的 SideStore 回环包，
+#     Makefile 用绝对引用 include $(TOPDIR)/feeds/luci/luci.mk，与 turboacc
+#     同类，cp -r 进 cswpackages 目录安全。钉 v1.0.0-r2——2026-12-22 已审
+#     并已装 AX3000T 实测的那版；上游已有 v1.1.0-r1（设备选择器+状态页），
+#     未审，不进固件，要升走 apk 单独换。scripts/ 下的 post-install 等是
+#     独立 apk 打包用的，buildroot 构建不吃它；sysupgrade.conf 登记编入后
+#     也不再需要（文件在 ROM 里，config 有 conffiles 声明保配置）。
+git clone --depth 1 --branch v1.0.0-r2 https://github.com/taney/luci-app-sidestore-loopback.git /tmp/sidestore-loopback
+cp -r /tmp/sidestore-loopback package/feeds/cswpackages/luci-app-sidestore-loopback
+test -f package/feeds/cswpackages/luci-app-sidestore-loopback/Makefile || { echo "ERROR: luci-app-sidestore-loopback 拷贝失败"; exit 1; }
+grep -q '^PKG_VERSION:=1.0.0' package/feeds/cswpackages/luci-app-sidestore-loopback/Makefile || { echo "ERROR: loopback 版本不是 1.0.0（钉版失效）"; exit 1; }
+grep -q '^PKG_RELEASE:=2' package/feeds/cswpackages/luci-app-sidestore-loopback/Makefile || { echo "ERROR: loopback 发行号不是 r2（钉版失效）"; exit 1; }
 
 # 2) 修改默认管理 IP：192.168.1.1 -> 192.168.31.1（AX3000T 既定地址，与 run 20/22 一致）
 sed -i 's/192.168.1.1/192.168.31.1/g' package/base-files/files/bin/config_generate
