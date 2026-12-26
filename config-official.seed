@@ -20,7 +20,8 @@
 #      loopback v1.0.0-r2（Yu 2026-12-22 下次重编清单）；ssr-plus 随
 #      helloworld 源升到 198-r8，xray 仍 26.11.9（csw 源未跟上游
 #      v26.12.22），基线为 openwrt-25.12 分支当前 HEAD（25.12.7 之后）；
-#      同日去掉 luci-app-iptv 与 luci-app-udpxy（Yu 定）。
+#      同日去掉 iptv、udpxy、vlmcsd、wol、nlbwmon、filetransfer
+#      （Yu 定，定时重启与 UPnP 保留）。
 # ============================================================
 
 # ---- 目标设备（官方树设备名） ----
@@ -96,34 +97,39 @@ CONFIG_PACKAGE_smartdns=y
 CONFIG_PACKAGE_luci-app-smartdns=y
 CONFIG_PACKAGE_cloudflared=y
 CONFIG_PACKAGE_luci-app-cloudflared=y
-CONFIG_PACKAGE_vlmcsd=y
-CONFIG_PACKAGE_luci-app-vlmcsd=y
 CONFIG_PACKAGE_frpc=y
 CONFIG_PACKAGE_luci-app-frpc=y
 CONFIG_PACKAGE_luci-app-ddns=y
 CONFIG_PACKAGE_luci-app-upnp=y
-CONFIG_PACKAGE_luci-app-wol=y
 CONFIG_PACKAGE_luci-app-autoreboot=y
-CONFIG_PACKAGE_luci-app-nlbwmon=y
 # luci-app-vsftpd 暂缺：依赖 vsftpd-alt，找不到干净来源（见 diy-part2 1c 注），
 # 死行先删；将来找到来源把本体行与中文包行一起加回。
-CONFIG_PACKAGE_luci-app-filetransfer=y
-# probe6 去掉 luci-app-iptv 与 luci-app-udpxy（Yu 2026-12-26 定）；
-# 显式钉关防上游默认变化，中文包行一并删。iptv 的手动链接在 diy-part2
-# 1b 段同步撤掉。
+# probe6 去掉 luci-app-iptv、luci-app-udpxy（Yu 2026-12-26 定），同日
+# 再砍 vlmcsd（本体+面板）、luci-app-wol、luci-app-nlbwmon、
+# luci-app-filetransfer；定时重启与 UPnP 保留。显式钉关防上游默认变化，
+# 中文包行一并删。iptv/vlmcsd 的手动链接在 diy-part2 同步撤掉，
+# ledeapps 稀疏克隆只剩 autoreboot。
 # CONFIG_PACKAGE_luci-app-iptv is not set
 # CONFIG_PACKAGE_luci-app-udpxy is not set
-# lede 小应用六砍三（run 7，见头部改动 2）：arpbind、oui、rclone 已砍，
-# diy-part1 的稀疏克隆清单同步只取留下的三个（autoreboot、filetransfer、
-# luci-app-vlmcsd 面板在上面/克隆清单里）。
+# CONFIG_PACKAGE_vlmcsd is not set
+# CONFIG_PACKAGE_luci-app-vlmcsd is not set
+# CONFIG_PACKAGE_luci-app-wol is not set
+# CONFIG_PACKAGE_luci-app-nlbwmon is not set
+# CONFIG_PACKAGE_luci-app-filetransfer is not set
+# lede 小应用六砍三（run 7，见头部改动 2）：arpbind、oui、rclone 已砍；
+# probe6 再砍 filetransfer 与 vlmcsd 面板，diy-part1 的稀疏克隆清单
+# 同步只取 autoreboot 一个。
 
 # ---- WireGuard（probe6 新增，Yu 2026-12-22 定） ----
 # 在外经 WG 回家走路由器回环续签 SideStore：loopback 接口名单加 wg0，
 # 手机 AllowedIPs 带 10.7.0.1/32。luci-proto-wireguard 在 25.12 luci 源
 # 无 po 目录，没有 zh-cn 中文包，界面英文（2026-12-26 查源确认）。
+# qrencode 让 LuCI 的 WireGuard 页面能出二维码，手机扫码导入 peer 配置
+# （Yu 2026-12-26 定带上）。
 CONFIG_PACKAGE_kmod-wireguard=y
 CONFIG_PACKAGE_wireguard-tools=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_qrencode=y
 
 # ---- SideStore 回环（probe6 编入，来源见 diy-part2 1g 段） ----
 # taney/luci-app-sidestore-loopback v1.0.0-r2：2026-12-22 已审、已装
@@ -138,12 +144,8 @@ CONFIG_PACKAGE_luci-i18n-package-manager-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-ssr-plus-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-smartdns-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-cloudflared-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-frpc-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-ddns-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-wol-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-nlbwmon-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-filetransfer-zh-cn=y
 CONFIG_PACKAGE_luci-i18n-turboacc-zh-cn=y
