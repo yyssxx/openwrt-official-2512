@@ -1,4 +1,4 @@
-# OpenWrt 25.12 — 小米 AX3000T 自编固件
+# OpenWrt 25.12 — 小米 AX3000T 路由器自编固件
 
 基于**官方 OpenWrt 25.12**（`openwrt/openwrt` 的 `openwrt-25.12` 分支）为小米路由器 AX3000T（RD03，联发科 MT7981B / mediatek-filogic）定制的固件，GitHub Actions 云编译。
 
@@ -52,4 +52,4 @@ LuCI 或 SSH 直接 sysupgrade Release 的 `squashfs-sysupgrade.bin`，可保留
 
 - 本机型与 lede 布局不兼容、ImmortalWrt 没有 SSR Plus，官方 25.12 是唯一走得通的自编路线。
 - 救砖：小米官方修复工具 + 原厂固件 `miwifi_rd03_firmware_14680_1.0.64.bin`。
-- 24.10 自编线已于 2026-11-16 弃用（仓库 `openwrt-official` 保留未删）。
+- 24.10 自编线已于 2026-11-16 弃用（仓库 `openwrt-official` 仓库已删）。
